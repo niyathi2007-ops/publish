@@ -5,8 +5,11 @@ import { Button } from "@/components/ui/button"
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from "@/components/ui/card"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import Image from 'next/image'
+import { auth } from '@/lib/firebase'
+import { RecaptchaVerifier, signInWithPhoneNumber, ConfirmationResult } from 'firebase/auth'
+import { Loader2 } from 'lucide-react'
 
 export default function AuthPage() {
   const router = useRouter()
@@ -14,27 +17,61 @@ export default function AuthPage() {
   const [name, setName] = useState('')
   const [mobile, setMobile] = useState('')
   const [otp, setOtp] = useState('')
+  const [loading, setLoading] = useState(false)
+  const [confirmationResult, setConfirmationResult] = useState<ConfirmationResult | null>(null)
 
-  const handleProceed = (e: React.FormEvent) => {
+  useEffect(() => {
+    window.recaptchaVerifier = new RecaptchaVerifier(auth, 'recaptcha-container', {
+      'size': 'invisible',
+      'callback': (response: any) => {
+        // reCAPTCHA solved, allow signInWithPhoneNumber.
+      }
+    });
+  }, []);
+
+
+  const handleProceed = async (e: React.FormEvent) => {
     e.preventDefault();
     if (name && mobile.length >= 10) {
-      setStep(2)
+      setLoading(true);
+      try {
+        const phoneNumber = `+91${mobile}`; // Assuming Indian numbers for now
+        const appVerifier = window.recaptchaVerifier;
+        const result = await signInWithPhoneNumber(auth, phoneNumber, appVerifier);
+        setConfirmationResult(result);
+        setStep(2);
+      } catch (error) {
+        console.error("Error sending OTP:", error);
+        // Handle error (e.g., show a toast)
+      } finally {
+        setLoading(false);
+      }
     }
   }
 
-  const handleLogin = (e: React.FormEvent) => {
+  const handleLogin = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (otp) {
-      // In a real app, you'd verify the OTP here.
-      router.push('/menu')
+    if (otp && confirmationResult) {
+      setLoading(true);
+      try {
+        await confirmationResult.confirm(otp);
+        // User signed in successfully.
+        router.push('/menu')
+      } catch (error) {
+        console.error("Error verifying OTP:", error);
+         // Handle error (e.g., show a toast for invalid code)
+      } finally {
+        setLoading(false);
+      }
     }
   }
 
   return (
     <main className="flex min-h-screen flex-col items-center justify-center bg-background p-4 font-body">
+      <div id="recaptcha-container"></div>
       <div className="flex flex-col items-center justify-center text-center mb-8">
-        <Image 
-          src="https://i.ibb.co/fH4D04d/ice-cream-1.png" 
+        <Image
+          src="https://i.ibb.co/S4DjqLs/ice-cream-1.png"
           alt="ScoopSend hero image"
           width={128}
           height={128}
@@ -62,7 +99,7 @@ export default function AuthPage() {
                 </div>
                 <div className="grid gap-2">
                   <Label htmlFor="mobile">Mobile Number</Label>
-                  <Input id="mobile" type="tel" placeholder="(123) 456-7890" value={mobile} onChange={(e) => setMobile(e.target.value)} required />
+                  <Input id="mobile" type="tel" placeholder="9876543210" value={mobile} onChange={(e) => setMobile(e.target.value)} required />
                 </div>
               </>
             ) : (
@@ -73,11 +110,9 @@ export default function AuthPage() {
             )}
           </CardContent>
           <CardFooter>
-            {step === 1 ? (
-              <Button className="w-full" type="submit">Send OTP</Button>
-            ) : (
-              <Button className="w-full" type="submit">Login</Button>
-            )}
+            <Button className="w-full" type="submit" disabled={loading}>
+              {loading ? <Loader2 className="animate-spin" /> : (step === 1 ? 'Send OTP' : 'Login')}
+            </Button>
           </CardFooter>
         </form>
       </Card>

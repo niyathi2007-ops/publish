@@ -6,7 +6,7 @@ import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle }
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
 import { useState } from 'react'
-import { IceCream } from 'lucide-react'
+import Image from 'next/image'
 
 export default function AuthPage() {
   const router = useRouter()
@@ -33,7 +33,13 @@ export default function AuthPage() {
   return (
     <main className="flex min-h-screen flex-col items-center justify-center bg-background p-4 font-body">
       <div className="flex flex-col items-center justify-center text-center mb-8">
-        <IceCream className="h-16 w-16 text-primary mb-4" />
+        <Image 
+          src="https://i.ibb.co/fH4D04d/ice-cream-1.png" 
+          alt="ScoopSend hero image"
+          width={128}
+          height={128}
+          className="mb-4"
+        />
         <h1 className="text-5xl font-headline font-bold text-primary">ScoopSend</h1>
         <p className="text-muted-foreground mt-2 text-lg">Your favorite ice cream, delivered in a flash.</p>
       </div>

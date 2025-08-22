@@ -14,7 +14,7 @@ import type { Order } from '@/lib/types';
 import { AppHeader } from '@/components/header';
 import { FlavorSuggester } from '@/components/menu/flavor-suggester';
 import { ShoppingCart, IceCream, PlusSquare, GlassWater } from 'lucide-react';
-import { CurrencyConverter } from '@/components/currency-converter';
+import { Price } from '@/components/price';
 
 export default function MenuPage() {
   const router = useRouter();
@@ -90,7 +90,7 @@ export default function MenuPage() {
                     <Label key={flavor.id} htmlFor={flavor.id} className="cursor-pointer rounded-lg border-2 border-muted bg-popover p-4 has-[:checked]:border-primary has-[:checked]:bg-accent transition-all">
                       <RadioGroupItem value={flavor.id} id={flavor.id} className="sr-only" />
                       <span className="text-lg font-semibold block">{flavor.name}</span>
-                      <span className="text-muted-foreground">${flavor.price.toFixed(2)}</span>
+                      <Price amount={flavor.price} className="text-muted-foreground" />
                     </Label>
                   ))}
                 </RadioGroup>
@@ -107,7 +107,7 @@ export default function MenuPage() {
                 {toppings.map(topping => (
                   <div key={topping.id} className="flex items-center space-x-2">
                      <Checkbox id={topping.id} onCheckedChange={() => handleToppingChange(topping.id)} checked={order.toppings.some(t => t.id === topping.id)} />
-                    <Label htmlFor={topping.id} className="flex-grow text-md cursor-pointer">{topping.name} (+${topping.price.toFixed(2)})</Label>
+                    <Label htmlFor={topping.id} className="flex-grow text-md cursor-pointer">{topping.name} (+<Price amount={topping.price} />)</Label>
                   </div>
                 ))}
               </CardContent>
@@ -125,7 +125,7 @@ export default function MenuPage() {
                     <Label key={size.id} htmlFor={size.id} className="flex-1 cursor-pointer rounded-lg border-2 border-muted bg-popover p-4 has-[:checked]:border-primary has-[:checked]:bg-accent transition-all">
                       <RadioGroupItem value={size.id} id={size.id} className="sr-only" />
                       <span className="text-lg font-semibold block">{size.name}</span>
-                      <span className="text-muted-foreground">{size.price > 0 ? `+$${size.price.toFixed(2)}` : 'Standard'}</span>
+                      <Price amount={size.price} prefix="+" className="text-muted-foreground" />
                     </Label>
                   ))}
                 </RadioGroup>
@@ -161,9 +161,8 @@ export default function MenuPage() {
                     <Separator />
                     <div className="flex justify-between text-2xl font-bold">
                       <span>Total:</span>
-                      <span>${total.toFixed(2)}</span>
+                      <Price amount={total} />
                     </div>
-                    {total > 0 && <CurrencyConverter amount={total} />}
                   </>
                 ) : (
                   <p className="text-muted-foreground text-center">Start by picking a flavor!</p>

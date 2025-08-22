@@ -14,6 +14,7 @@ import type { Order } from '@/lib/types';
 import { AppHeader } from '@/components/header';
 import { FlavorSuggester } from '@/components/menu/flavor-suggester';
 import { ShoppingCart, IceCream, PlusSquare, GlassWater } from 'lucide-react';
+import { CurrencyConverter } from '@/components/currency-converter';
 
 export default function MenuPage() {
   const router = useRouter();
@@ -162,6 +163,7 @@ export default function MenuPage() {
                       <span>Total:</span>
                       <span>${total.toFixed(2)}</span>
                     </div>
+                    {total > 0 && <CurrencyConverter amount={total} />}
                   </>
                 ) : (
                   <p className="text-muted-foreground text-center">Start by picking a flavor!</p>

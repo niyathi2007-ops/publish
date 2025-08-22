@@ -15,6 +15,7 @@ import { Separator } from "@/components/ui/separator";
 import { AppHeader } from "@/components/header";
 import type { Order } from "@/lib/types";
 import { Home, Phone } from "lucide-react";
+import { CurrencyConverter } from "@/components/currency-converter";
 
 const addressSchema = z.object({
   address: z.string().min(10, "Please enter a valid address"),
@@ -145,6 +146,7 @@ export default function CheckoutPage() {
                   <span>Total:</span>
                   <span>${order.total.toFixed(2)}</span>
                 </div>
+                <CurrencyConverter amount={order.total} />
               </CardContent>
             </Card>
           </div>
